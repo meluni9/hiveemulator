@@ -1,0 +1,38 @@
+version: "3.9"
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    networks:
+      - backend
+
+  communication-control:
+    image: ghcr.io/meluni9/hiveemulator/communication-control:latest
+    container_name: com-control
+    restart: always
+    environment:
+      Redis__ConnectionString: "redis:6379"
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+    depends_on:
+      - redis
+
+  map-client:
+    image: ghcr.io/meluni9/hiveemulator/map-client:latest
+    container_name: map-client
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./config.json:/usr/share/nginx/html/config.json:ro
+    networks:
+      - backend
+    depends_on:
+      - communication-control
+
+networks:
+  backend:
+    driver: bridge
